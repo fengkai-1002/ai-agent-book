@@ -12,8 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.repository.fork
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
+          token: ${{ secrets.SYNC_PAT }}
           fetch-depth: 0
 
       - name: Sync upstream
