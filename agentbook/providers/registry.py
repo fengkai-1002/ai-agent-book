@@ -110,11 +110,11 @@ PROVIDERS: dict[str, Provider] = {
     ),
     "uberllm": Provider(
         name="uberllm",
-        base_url="https://api.uberllm.dev/v1",
+        base_url="https://api.martllm.com/v1",
         default_model="deepseek/deepseek-v4-flash",
         key_vars=("UBERLLM_API_KEY",),
         base_url_var="UBERLLM_BASE_URL",
-        # UberLLM serves models from multiple vendors under namespaced ids.
+        # MartLLM serves models from multiple vendors under namespaced ids.
         namespaces_models=True,
     ),
     "cheaperinference": Provider(
@@ -123,6 +123,52 @@ PROVIDERS: dict[str, Provider] = {
         default_model="gpt-5.4-mini",
         key_vars=("CHEAPERINFERENCE_API_KEY",),
         base_url_var="CHEAPERINFERENCE_BASE_URL",
+    ),
+    "worldrouter": Provider(
+        name="worldrouter",
+        base_url="https://inference-api.worldrouter.ai/v1",
+        default_model="deepseek-v4-flash",
+        key_vars=("WORLDROUTER_API_KEY",),
+        base_url_var="WORLDROUTER_BASE_URL",
+        # WorldRouter serves many vendors' models under bare ids such as
+        # claude-sonnet-5-5, so ids are sent as given rather than namespaced.
+    ),
+    "onomeo": Provider(
+        name="onomeo",
+        base_url="https://onomeo.com/v1",
+        default_model="deepseek-v4.1-flash",
+        key_vars=("ONOMEO_API_KEY",),
+        base_url_var="ONOMEO_BASE_URL",
+        # onomeo serves many vendors' models under bare ids such as
+        # claude-sonnet-5.5, so ids are sent as given rather than namespaced.
+    ),
+    "teamorouter": Provider(
+        name="teamorouter",
+        base_url="https://api.teamorouter.com/v1",
+        default_model="deepseek-v4-flash",
+        key_vars=("TEAMOROUTER_API_KEY",),
+        base_url_var="TEAMOROUTER_BASE_URL",
+        # TeamoRouter serves many vendors' models under bare ids such as
+        # claude-sonnet-5-5, so ids are sent as given rather than namespaced.
+    ),
+    "straitly": Provider(
+        name="straitly",
+        base_url="https://api.straitly.ai/v1",
+        default_model="deepseek/deepseek-v4-1-flash-1017",
+        key_vars=("STRAITLY_API_KEY",),
+        base_url_var="STRAITLY_BASE_URL",
+        # Straitly serves models under both bare ids (e.g. claude-sonnet-5-5)
+        # and vendor-prefixed ids (e.g. deepseek/deepseek-v4-1-flash-1017), so
+        # ids are sent as given rather than rewritten.
+    ),
+    "llmtr": Provider(
+        name="llmtr",
+        base_url="https://llmtr.com/v1",
+        default_model="qwen/qwen3.8-flash",
+        key_vars=("LLMTR_API_KEY",),
+        base_url_var="LLMTR_BASE_URL",
+        # LLMTR serves models under vendor-prefixed ids (e.g. qwen/qwen3.8-flash),
+        # so ids are sent as given rather than rewritten.
     ),
     "openrouter": Provider(
         name="openrouter",

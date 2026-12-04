@@ -4,15 +4,15 @@
 
 [English](#english)
 
-建议按以下顺序阅读：[理解问题与方法](#learning-0) → [准备环境与输入](#learning-1) → [按照步骤完成实验](#learning-2) → [分析结果与形成判断](#learning-3) → [阅读实现与继续探索](#learning-4) → [排查问题与查阅资料](#learning-5)。
+[谁决定下一次搜索](#learning-0) · [选择示例回放或联网查询](#learning-1) · [跟踪一次搜索循环](#learning-2) · [用搜索结果核对回答](#learning-3) · [沿入口追到客户端循环](#learning-4) · [运行注意事项](#learning-5)
 
 <a id="learning-0"></a>
 
 <a id="中文"></a>
 
-## 理解问题与方法
+## 谁决定下一次搜索
 
-用户问题进入对话后，模型可以提出工具调用。程序执行工具，把结果作为新的消息交回模型，随后开始下一轮。离线演示使用预先写好的轨迹，让你先看清控制流。联网时默认由 Moonshot Formula 搜索，也可以选用 Parallel MCP。
+用户问题进入对话后，模型可以提出工具调用。程序执行工具，把结果作为新的消息交回模型，随后开始下一轮。离线演示使用预先写好的轨迹，让你先看清控制流。联网时，直连 Kimi 默认用 Moonshot Formula 搜索，走 OpenRouter 默认用 Parallel MCP。
 
 ### 这个实验做什么
 
@@ -21,7 +21,7 @@
 
 ### 联网时发生了什么
 
-默认路径通过 Moonshot 的 Formula 接口使用 `web_search`。你不需要先读懂全部接口，
+直连 Kimi 时，默认通过 Moonshot 的 Formula 接口使用 `web_search`。你不需要先读懂全部接口，
 只需跟踪三步：
 
 1. 程序向服务端获取搜索工具的定义，并把定义交给模型。
@@ -61,16 +61,17 @@
 
 <a id="learning-1"></a>
 
-## 准备环境与输入
+## 选择示例回放或联网查询
 
-先从本地示例开始。依赖安装可能需要联网，但下面标明的离线路径不需要模型 API Key。若随后切换到真实模型，请再完成相应的服务配置。
+要熟悉轨迹格式，选 `offline-demo`，使用预先编写的搜索结果。要观察模型会不会根据第一次返回的内容改写查询，再配置 Kimi 或 Parallel 路线。
 
 ### 配置选项
 
 | 配置项 | 说明 | 默认值 |
 |--------|------|--------|
-| `MOONSHOT_API_KEY` | Moonshot AI API 密钥 | 必填 |
+| `MOONSHOT_API_KEY` | 直连 Moonshot 的模型密钥 | 联网时与 `OPENROUTER_API_KEY` 任选其一 |
 | `KIMI_API_KEY` | 旧版 API 密钥变量名（向后兼容） | 可选 |
+| `OPENROUTER_API_KEY` | OpenRouter 的模型密钥 | 联网时与 `MOONSHOT_API_KEY` 任选其一 |
 | `KIMI_BASE_URL` | API 基础 URL | `https://api.moonshot.cn/v1` |
 | `DEFAULT_MODEL` | 默认模型 | `kimi-k3` |
 | `MAX_SEARCH_ITERATIONS` | 最大搜索迭代次数（Config 中设置） | 5 |
@@ -79,13 +80,13 @@
 
 <a id="learning-2"></a>
 
-## 按照步骤完成实验
+## 跟踪一次搜索循环
 
 先运行下方离线命令，不需要模型凭据。按顺序阅读终端输出，再打开 `demo.json`，把 `trace` 中的步骤与最终 `answer` 对照。理解后，按下文配置联网模式，在另一个问题上观察模型是否真的发起了搜索。
 
 ### 先做一个小规模观察
 
-以下命令从本实验目录执行。先完成前面的环境准备，再观察这条路径的输入和输出。
+在本实验目录运行：
 
 ```bash
 python main.py --provider offline-demo --output demo.json
@@ -117,7 +118,7 @@ cd chapter1/web-search-agent
 
 #### 2. 配置 API Key
 
-从 [Moonshot AI 平台](https://platform.moonshot.ai/) 获取 API Key，然后设置环境变量：
+**直连 Kimi**。从 [Moonshot AI 平台](https://platform.moonshot.ai/) 获取 API Key，然后设置环境变量：
 
 ```bash
 export MOONSHOT_API_KEY='your-api-key-here'
@@ -131,9 +132,9 @@ MOONSHOT_API_KEY=your-api-key-here
 
 **注意**: 为了向后兼容，系统也支持使用 `KIMI_API_KEY` 环境变量。
 
-**通用兜底（OpenRouter）**: 若未设置 `MOONSHOT_API_KEY`/`KIMI_API_KEY` 但设置了 `OPENROUTER_API_KEY`，请求会自动改走 OpenRouter。请求的模型 id 会被映射为 OpenRouter 等价 id（默认的 `kimi-k3` 会变成 `moonshotai/kimi-k2.6`）；仅当**未指定模型**时才使用 `OPENROUTER_MODEL`（默认 `openai/gpt-5.6-luna`）。
+**通过 OpenRouter**。设置 `OPENROUTER_API_KEY`，并留空 `MOONSHOT_API_KEY` 和 `KIMI_API_KEY`。默认模型 `kimi-k3` 会映射为 `moonshotai/kimi-k2.6`。如果手动选择模型，请使用支持工具调用的模型。搜索后端根据实际使用的模型后端选择。
 
-OpenRouter 上的默认 `--provider kimi` 模式仅使用模型自身知识。要用支持工具调用的 OpenRouter 模型联网搜索，可以选择 `--provider parallel`。
+省略 `--provider` 时，OpenRouter 用 Parallel MCP，直连 Kimi 用 Formula。在 OpenRouter 上显式指定 `--provider kimi` 时只调用模型；在直连 Kimi 时也可以显式指定 `--provider parallel`。
 
 #### 3. 运行 Agent
 
@@ -146,7 +147,7 @@ python main.py --help
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
 | `query` | 要提问的问题（位置参数）；省略则进入交互模式 | 无 |
-| `--provider` | `kimi`（Moonshot Formula）、`parallel`（Parallel MCP）、`offline-demo`（离线示例轨迹） | `kimi` |
+| `--provider` | `kimi`（Formula；在 OpenRouter 上只调用模型）、`parallel`（Parallel MCP）、`specstream`（SpecStream Search API，需要 `SPECSTREAM_API_KEY`）、`offline-demo`（离线示例轨迹） | 直连 Kimi 为 `kimi`，OpenRouter 为 `parallel` |
 | `--model` | 模型名称 | `kimi-k3` |
 | `--max-steps` | 最大 ReAct 迭代次数 | `5` |
 | `--base-url` | API 基础 URL | `https://api.moonshot.cn/v1` |
@@ -160,13 +161,15 @@ python main.py --help
 python main.py --provider offline-demo
 ```
 
-**通过 [Parallel MCP](https://docs.parallel.ai/integrations/mcp/installation) 搜索。** 如果用 `uv`，在仓库根目录运行 `uv sync --locked --extra ch1 --extra mcp`。如果用 pip，在本实验目录运行 `python -m pip install -r requirements.txt "mcp>=1.28,<2"` 安装可选的 MCP SDK。
+**用 OpenRouter 体验联网搜索。** 上面的安装命令已包含 [Parallel MCP](https://docs.parallel.ai/integrations/mcp/installation) 所需的 SDK。只设置 `OPENROUTER_API_KEY` 后，在本实验目录运行：
 
 ```bash
-python main.py --provider parallel --output result.json "请搜索 Python 3.13 官方发行说明，解释实验性的自由线程模式，并附上原文链接。"
+python main.py --output result.json "请搜索 Python 3.13 官方发行说明，解释实验性的自由线程模式，并附上原文链接。"
 ```
 
-请选用支持工具调用的模型，并设置 `MOONSHOT_API_KEY` 或 `OPENROUTER_API_KEY`。模型调用的费用和配额以服务商为准。模型生成的搜索词会发到 `https://mcp.parallel.ai/mcp`，匿名搜索无需 Parallel API Key，并受匿名调用频率限制。打开 `result.json`，在 `trace` 的 `observation` 步骤里找网页链接和原文摘录，再与答案中的引用对照。实验 1-2 的 Formula 验收仍使用 `kimi`。
+程序启动时会显示搜索后端。只有模型调用搜索工具时，生成的搜索词才会发到 `https://mcp.parallel.ai/mcp`。匿名搜索无需 Parallel API Key，并受匿名调用频率限制。模型调用的费用和配额以服务商为准。打开 `result.json`，用 `provider` 和 `search_provider` 查看模型后端和搜索选项，在 `trace` 的 `observation` 步骤里把网页链接和原文摘录与答案引用对照。实验 1-2 的 Formula 验收使用直连 Kimi。
+
+**换一个搜索后端对比。** 设置 `SPECSTREAM_API_KEY` 后加上 `--provider specstream`，直连 Kimi 和 OpenRouter 都可以用。工具定义和 `observation` 里的结果结构与 Parallel 路线相同（`title`、`url`、`excerpts`），所以同一个问题可以分别用两个后端跑一遍，直接比较模型拿到的资料和最终引用。搜索词只在模型调用工具时发到 `https://api.specstream.ai/v1/web-search`，每次取 5 条结果。
 
 **交互模式**（每次提问独立，`search_and_answer` 会重置对话历史，无跨问题上下文）：
 
@@ -235,7 +238,7 @@ python examples.py
 
 <a id="learning-3"></a>
 
-## 分析结果与形成判断
+## 用搜索结果核对回答
 
 离线输出证明的是流程可以展示，不是搜索服务已经连通。联网运行时，要同时检查工具执行状态、返回内容和答案引用。模型可能直接回答而不调用工具；此时应根据问题是否需要外部信息判断它的选择是否合理。
 
@@ -245,7 +248,7 @@ python examples.py
 
 <a id="learning-4"></a>
 
-## 阅读实现与继续探索
+## 沿入口追到客户端循环
 
 ### 项目说明
 
@@ -269,6 +272,7 @@ python examples.py
 - `_get_system_prompt()`: 获取系统提示，定义 Agent 行为
 - `_get_tools()`: 定义可用的工具（`web_search`）
 - `search_impl()`: `parallel` 模式的搜索实现，返回带链接和摘录的资料
+- `specstream_search.search_impl()`: `specstream` 模式的搜索实现，返回同样结构的资料
 - `format_trace_step()`: 将一条轨迹步骤渲染为可读文本
 - `run_offline_demo()`: 离线回放示例轨迹，无需 API Key 即可演示 ReAct 循环
 
@@ -319,11 +323,11 @@ Windows 的环境激活方式见下文“快速开始”。终端会依次展示
 用来解释程序流程；看到它正常输出，不代表真实搜索服务已经连通。
 
 读代码时，从 `main.py` 的 `main()` 开始，找到 `offline-demo` 分支和 `run_offline_demo()`。
-理解这条轨迹后，再按中文说明配置 Moonshot API Key，运行真正的联网问答。
+理解这条轨迹后，再按上面的说明配置 Moonshot 或 OpenRouter 模型密钥，运行一次联网问答。
 
 <a id="learning-5"></a>
 
-## 排查问题与查阅资料
+## 运行注意事项
 
 ### 注意事项
 
@@ -347,11 +351,12 @@ Windows 的环境激活方式见下文“快速开始”。终端会依次展示
 
 ### Overview
 
-This project implements an autonomous AI agent that uses Kimi K3 and Moonshot's
-official `moonshot/web-search:latest` Formula to:
+This project shows how a model decides when to search and how to use the
+results. Direct Kimi uses Moonshot's `moonshot/web-search:latest` Formula by
+default. OpenRouter uses Parallel MCP by default. Both routes let the model:
 
 - **Understand the question**: analyze the user query and identify information needs
-- **Search automatically**: fetch live web information through the standard `web_search` function declaration and Formula Fibers
+- **Search when needed**: call `web_search` to fetch live web information
 - **Iterate**: call search multiple times until evidence is sufficient
 - **Synthesize**: combine multi-source results into a clear, accurate answer
 
@@ -373,12 +378,13 @@ provider-controlled sequence:
 4. Only HTTP-successful Fibers with `status == "succeeded"` are accepted. Their
    `context.output` (or encrypted output) is returned as the matching tool result.
 
-The search engine remains hosted by Moonshot; this repository does not replace
-it with a local or third-party search implementation. See the official
+On the direct Kimi route, Moonshot hosts the Formula search engine. See the official
 [Formula tool guide](https://platform.kimi.ai/docs/guide/use-official-tools)
 and [web-search guide](https://platform.kimi.ai/docs/guide/use-web-search).
 
 ### Architecture
+
+This diagram follows the direct Kimi route.
 
 ```mermaid
 graph TD
@@ -434,14 +440,13 @@ MOONSHOT_API_KEY=your-api-key-here
 
 **Note**: For backward compatibility, `KIMI_API_KEY` is also accepted.
 
-**Universal OpenRouter fallback**: if neither `MOONSHOT_API_KEY` nor
-`KIMI_API_KEY` is set but `OPENROUTER_API_KEY` is, requests go through
-OpenRouter. The requested model id is mapped to its OpenRouter equivalent
-(the default `kimi-k3` becomes `moonshotai/kimi-k2.6`); `OPENROUTER_MODEL`
-is only honored when no model id is requested at all (default
-`openai/gpt-5.6-luna`). With OpenRouter, the default `--provider kimi` answers
-from model knowledge. For live search with an OpenRouter model that supports
-tool calling, select `--provider parallel`.
+**To use OpenRouter**, set `OPENROUTER_API_KEY` and leave `MOONSHOT_API_KEY`
+and `KIMI_API_KEY` unset. The default model maps to `moonshotai/kimi-k2.6`.
+If you choose a different model, use one that supports tool calls. With no
+`--provider` flag, the resolved model backend determines the search tool.
+OpenRouter uses Parallel MCP and direct Kimi uses Formula. On OpenRouter,
+pass `--provider kimi` for a model-only answer. On direct Kimi you can pass
+`--provider parallel` to choose Parallel explicitly.
 
 #### 3. Run the Agent
 
@@ -454,7 +459,7 @@ python main.py --help
 | Flag | Description | Default |
 |------|-------------|---------|
 | `query` | Question (positional); omit for interactive mode | none |
-| `--provider` | `kimi` (Moonshot Formula), `parallel` (Parallel MCP), `offline-demo` (offline sample trace) | `kimi` |
+| `--provider` | `kimi` (Formula, or model-only on OpenRouter), `parallel` (Parallel MCP), `specstream` (SpecStream Search API, needs `SPECSTREAM_API_KEY`), `offline-demo` (offline sample trace) | `kimi` on direct Kimi, `parallel` on OpenRouter |
 | `--model` | Model name | `kimi-k3` |
 | `--max-steps` | Max ReAct iterations | `5` |
 | `--base-url` | API base URL | `https://api.moonshot.cn/v1` |
@@ -468,13 +473,15 @@ python main.py --help
 python main.py --provider offline-demo
 ```
 
-**Search with [Parallel MCP](https://docs.parallel.ai/integrations/mcp/installation).** If you use `uv`, run `uv sync --locked --extra ch1 --extra mcp` at the repository root. If you use pip, run `python -m pip install -r requirements.txt "mcp>=1.28,<2"` in the experiment directory to include the optional MCP SDK.
+**Try live search with OpenRouter.** The install commands above include the SDK for [Parallel MCP](https://docs.parallel.ai/integrations/mcp/installation). With only `OPENROUTER_API_KEY` set, run:
 
 ```bash
-python main.py --provider parallel --output result.json "Find the official Python 3.13 release notes and cite the section on experimental free-threading."
+python main.py --output result.json "Find the official Python 3.13 release notes and cite the section on experimental free-threading."
 ```
 
-Set `MOONSHOT_API_KEY` or `OPENROUTER_API_KEY` for a model that supports tool calling. Your model provider's pricing and quotas apply to inference. The agent sends the model's search terms to `https://mcp.parallel.ai/mcp` without a Parallel API key, subject to anonymous rate limits. Open `result.json` and compare the URLs and excerpts in the `observation` step with the citations in the answer. Use `kimi` for the Experiment 1-2 Formula acceptance check.
+The CLI displays the search backend at startup. It sends the model's search terms to `https://mcp.parallel.ai/mcp` only when the model calls the search tool. Anonymous search needs no Parallel API key and has its own rate limits. Your model provider's pricing and quotas apply to inference. In `result.json`, `provider` identifies the model backend and `search_provider` records the search choice. Compare the URLs and excerpts in the `observation` step with the citations in the answer. Use direct Kimi for the Experiment 1-2 Formula acceptance check.
+
+**Compare search backends.** Set `SPECSTREAM_API_KEY` and add `--provider specstream`, on direct Kimi or OpenRouter. The tool schema and the `observation` payload have the same shape as the Parallel route (`title`, `url`, `excerpts`), so you can run one question through both and compare what the model read with what it cited. Search terms go to `https://api.specstream.ai/v1/web-search` only when the model calls the tool, five results per call.
 
 **Interactive mode** (ongoing dialogue):
 
@@ -545,6 +552,7 @@ Includes:
 - `_get_system_prompt()`: system prompt defining agent behavior
 - `_get_tools()`: tool definitions (`$web_search`)
 - `search_impl()`: returns source links and excerpts in `parallel` mode
+- `specstream_search.search_impl()`: the same result shape in `specstream` mode
 - `format_trace_step()`: render one trace step as readable text
 - `run_offline_demo()`: offline sample-trace replay (no API key)
 
@@ -582,8 +590,9 @@ Includes:
 
 | Item | Description | Default |
 |------|-------------|---------|
-| `MOONSHOT_API_KEY` | Moonshot AI API key | required |
+| `MOONSHOT_API_KEY` | Direct Moonshot model key | Set this or `OPENROUTER_API_KEY` for online use |
 | `KIMI_API_KEY` | Legacy key env name (compat) | optional |
+| `OPENROUTER_API_KEY` | OpenRouter model key | Set this or `MOONSHOT_API_KEY` for online use |
 | `KIMI_BASE_URL` | API base URL | `https://api.moonshot.cn/v1` |
 | `DEFAULT_MODEL` | Default model | `kimi-k3` |
 | `MAX_SEARCH_ITERATIONS` | Max search iterations (in Config) | 5 |

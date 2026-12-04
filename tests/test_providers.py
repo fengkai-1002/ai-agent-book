@@ -37,6 +37,16 @@ PROVIDER_KEY_VARS = [
     "SILICONFLOW_API_KEY",
     "UBERLLM_API_KEY",
     "UBERLLM_BASE_URL",
+    "WORLDROUTER_API_KEY",
+    "WORLDROUTER_BASE_URL",
+    "ONOMEO_API_KEY",
+    "ONOMEO_BASE_URL",
+    "TEAMOROUTER_API_KEY",
+    "TEAMOROUTER_BASE_URL",
+    "STRAITLY_API_KEY",
+    "STRAITLY_BASE_URL",
+    "LLMTR_API_KEY",
+    "LLMTR_BASE_URL",
     "ARK_API_KEY",
     "MOONSHOT_API_KEY",
     "KIMI_API_KEY",
@@ -292,7 +302,7 @@ def test_uberllm_key_uses_multi_model_gateway_directly(monkeypatch):
     monkeypatch.setenv("UBERLLM_API_KEY", "test-uberllm-key")
     backend = resolve_backend("uberllm")
     assert backend.api_key == "test-uberllm-key"
-    assert backend.base_url == "https://api.uberllm.dev/v1"
+    assert backend.base_url == "https://api.martllm.com/v1"
     assert backend.model == "deepseek/deepseek-v4-flash"
     assert backend.provider == "uberllm"
     assert backend.using_openrouter is False
@@ -339,6 +349,166 @@ def test_cheaperinference_base_url_override(monkeypatch):
     monkeypatch.setenv("CHEAPERINFERENCE_API_KEY", "test-cheaperinference-key")
     monkeypatch.setenv("CHEAPERINFERENCE_BASE_URL", "https://ci-gateway.example/v1")
     assert resolve_backend("cheaperinference").base_url == "https://ci-gateway.example/v1"
+
+
+def test_worldrouter_key_uses_multi_model_gateway_directly(monkeypatch):
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "test-worldrouter-key")
+    backend = resolve_backend("worldrouter")
+    assert backend.api_key == "test-worldrouter-key"
+    assert backend.base_url == "https://inference-api.worldrouter.ai/v1"
+    assert backend.model == "deepseek-v4-flash"
+    assert backend.provider == "worldrouter"
+    assert backend.using_openrouter is False
+
+
+def test_worldrouter_keeps_bare_model_ids(monkeypatch):
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "test-worldrouter-key")
+    backend = resolve_backend("worldrouter", model="claude-sonnet-5-5")
+    assert backend.model == "claude-sonnet-5-5"
+
+
+def test_explicit_worldrouter_keeps_gpt5_requests_on_its_endpoint(monkeypatch):
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "direct-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fallback-key")
+    backend = resolve_backend("worldrouter", model="gpt-5.4")
+    assert backend.api_key == "direct-key"
+    assert backend.provider == "worldrouter"
+    assert backend.model == "gpt-5.4"
+    assert backend.using_openrouter is False
+
+
+def test_worldrouter_base_url_override(monkeypatch):
+    monkeypatch.setenv("WORLDROUTER_API_KEY", "test-worldrouter-key")
+    monkeypatch.setenv("WORLDROUTER_BASE_URL", "https://worldrouter.example/v1")
+    assert resolve_backend("worldrouter").base_url == "https://worldrouter.example/v1"
+
+
+def test_onomeo_key_uses_multi_model_gateway_directly(monkeypatch):
+    monkeypatch.setenv("ONOMEO_API_KEY", "test-onomeo-key")
+    backend = resolve_backend("onomeo")
+    assert backend.api_key == "test-onomeo-key"
+    assert backend.base_url == "https://onomeo.com/v1"
+    assert backend.model == "deepseek-v4.1-flash"
+    assert backend.provider == "onomeo"
+    assert backend.using_openrouter is False
+
+
+def test_onomeo_keeps_bare_model_ids(monkeypatch):
+    monkeypatch.setenv("ONOMEO_API_KEY", "test-onomeo-key")
+    backend = resolve_backend("onomeo", model="claude-sonnet-5.5")
+    assert backend.model == "claude-sonnet-5.5"
+
+
+def test_explicit_onomeo_keeps_gpt5_requests_on_its_endpoint(monkeypatch):
+    monkeypatch.setenv("ONOMEO_API_KEY", "direct-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fallback-key")
+    backend = resolve_backend("onomeo", model="gpt-5.6-luna")
+    assert backend.api_key == "direct-key"
+    assert backend.provider == "onomeo"
+    assert backend.model == "gpt-5.6-luna"
+    assert backend.using_openrouter is False
+
+
+def test_onomeo_base_url_override(monkeypatch):
+    monkeypatch.setenv("ONOMEO_API_KEY", "test-onomeo-key")
+    monkeypatch.setenv("ONOMEO_BASE_URL", "https://onomeo.example/v1")
+    assert resolve_backend("onomeo").base_url == "https://onomeo.example/v1"
+
+
+def test_teamorouter_key_uses_multi_model_gateway_directly(monkeypatch):
+    monkeypatch.setenv("TEAMOROUTER_API_KEY", "test-teamorouter-key")
+    backend = resolve_backend("teamorouter")
+    assert backend.api_key == "test-teamorouter-key"
+    assert backend.base_url == "https://api.teamorouter.com/v1"
+    assert backend.model == "deepseek-v4-flash"
+    assert backend.provider == "teamorouter"
+    assert backend.using_openrouter is False
+
+
+def test_teamorouter_keeps_bare_model_ids(monkeypatch):
+    monkeypatch.setenv("TEAMOROUTER_API_KEY", "test-teamorouter-key")
+    backend = resolve_backend("teamorouter", model="claude-sonnet-5-5")
+    assert backend.model == "claude-sonnet-5-5"
+
+
+def test_explicit_teamorouter_keeps_gpt5_requests_on_its_endpoint(monkeypatch):
+    monkeypatch.setenv("TEAMOROUTER_API_KEY", "direct-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fallback-key")
+    backend = resolve_backend("teamorouter", model="gpt-5.6-luna")
+    assert backend.api_key == "direct-key"
+    assert backend.provider == "teamorouter"
+    assert backend.model == "gpt-5.6-luna"
+    assert backend.using_openrouter is False
+
+
+def test_teamorouter_base_url_override(monkeypatch):
+    monkeypatch.setenv("TEAMOROUTER_API_KEY", "test-teamorouter-key")
+    monkeypatch.setenv("TEAMOROUTER_BASE_URL", "https://teamorouter.example/v1")
+    assert resolve_backend("teamorouter").base_url == "https://teamorouter.example/v1"
+
+
+def test_straitly_key_uses_multi_model_gateway_directly(monkeypatch):
+    monkeypatch.setenv("STRAITLY_API_KEY", "test-straitly-key")
+    backend = resolve_backend("straitly")
+    assert backend.api_key == "test-straitly-key"
+    assert backend.base_url == "https://api.straitly.ai/v1"
+    assert backend.model == "deepseek/deepseek-v4-1-flash-1017"
+    assert backend.provider == "straitly"
+    assert backend.using_openrouter is False
+
+
+def test_straitly_keeps_bare_model_ids(monkeypatch):
+    monkeypatch.setenv("STRAITLY_API_KEY", "test-straitly-key")
+    backend = resolve_backend("straitly", model="claude-sonnet-5-5")
+    assert backend.model == "claude-sonnet-5-5"
+
+
+def test_explicit_straitly_keeps_gpt5_requests_on_its_endpoint(monkeypatch):
+    monkeypatch.setenv("STRAITLY_API_KEY", "direct-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fallback-key")
+    backend = resolve_backend("straitly", model="gpt-5.6-luna")
+    assert backend.api_key == "direct-key"
+    assert backend.provider == "straitly"
+    assert backend.model == "gpt-5.6-luna"
+    assert backend.using_openrouter is False
+
+
+def test_straitly_base_url_override(monkeypatch):
+    monkeypatch.setenv("STRAITLY_API_KEY", "test-straitly-key")
+    monkeypatch.setenv("STRAITLY_BASE_URL", "https://straitly.example/v1")
+    assert resolve_backend("straitly").base_url == "https://straitly.example/v1"
+
+
+def test_llmtr_key_uses_multi_model_gateway_directly(monkeypatch):
+    monkeypatch.setenv("LLMTR_API_KEY", "test-llmtr-key")
+    backend = resolve_backend("llmtr")
+    assert backend.api_key == "test-llmtr-key"
+    assert backend.base_url == "https://llmtr.com/v1"
+    assert backend.model == "qwen/qwen3.8-flash"
+    assert backend.provider == "llmtr"
+    assert backend.using_openrouter is False
+
+
+def test_llmtr_keeps_bare_model_ids(monkeypatch):
+    monkeypatch.setenv("LLMTR_API_KEY", "test-llmtr-key")
+    backend = resolve_backend("llmtr", model="claude-sonnet-5-5")
+    assert backend.model == "claude-sonnet-5-5"
+
+
+def test_explicit_llmtr_keeps_gpt5_requests_on_its_endpoint(monkeypatch):
+    monkeypatch.setenv("LLMTR_API_KEY", "direct-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fallback-key")
+    backend = resolve_backend("llmtr", model="gpt-5.6-luna")
+    assert backend.api_key == "direct-key"
+    assert backend.provider == "llmtr"
+    assert backend.model == "gpt-5.6-luna"
+    assert backend.using_openrouter is False
+
+
+def test_llmtr_base_url_override(monkeypatch):
+    monkeypatch.setenv("LLMTR_API_KEY", "test-llmtr-key")
+    monkeypatch.setenv("LLMTR_BASE_URL", "https://llmtr.example/v1")
+    assert resolve_backend("llmtr").base_url == "https://llmtr.example/v1"
 
 
 def test_explicit_cheaperinference_provider_is_not_hijacked_for_gpt5(monkeypatch):
@@ -549,6 +719,11 @@ def test_supported_providers_covers_registry_and_aliases():
     assert "opper" in SUPPORTED_PROVIDERS
     assert "uberllm" in SUPPORTED_PROVIDERS
     assert "cheaperinference" in SUPPORTED_PROVIDERS
+    assert "worldrouter" in SUPPORTED_PROVIDERS
+    assert "onomeo" in SUPPORTED_PROVIDERS
+    assert "teamorouter" in SUPPORTED_PROVIDERS
+    assert "straitly" in SUPPORTED_PROVIDERS
+    assert "llmtr" in SUPPORTED_PROVIDERS
 
 
 def test_fallback_key_is_not_reusable_as_a_provider_key(monkeypatch):
